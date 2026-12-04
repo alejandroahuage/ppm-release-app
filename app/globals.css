@@ -65,6 +65,12 @@ h3 { font-size: 1rem; margin: 16px 0 8px; }
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
+/* Accessibility fix (WCAG 1.4.10 Reflow): at 400% zoom (320 CSS px wide) wide data
+   tables scroll inside their own box instead of making the whole page scroll sideways.
+   tabindex="0" on the wrapper lets keyboard users scroll it with the arrow keys. */
+.table-wrap { overflow-x: auto; max-width: 100%; }
+.table-wrap:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
 table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 thead th { font-size: 0.85rem; color: var(--muted); }
@@ -76,6 +82,8 @@ thead th { font-size: 0.85rem; color: var(--muted); }
 .facts dd { margin: 0; font-weight: 600; }
 
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+/* Let grid columns shrink below their content width so tables scroll inside them */
+.grid-2 > * { min-width: 0; }
 @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
 
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 12px; }
