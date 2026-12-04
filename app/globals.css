@@ -68,7 +68,8 @@ h3 { font-size: 1rem; margin: 16px 0 8px; }
 /* Accessibility fix (WCAG 1.4.10 Reflow): at 400% zoom (320 CSS px wide) wide data
    tables scroll inside their own box instead of making the whole page scroll sideways.
    tabindex="0" on the wrapper lets keyboard users scroll it with the arrow keys. */
-.table-wrap { overflow-x: auto; max-width: 100%; }
+/* position: relative keeps screen-reader-only labels inside the scroll box too */
+.table-wrap { overflow-x: auto; max-width: 100%; position: relative; }
 .table-wrap:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
