@@ -1,7 +1,7 @@
 'use client';
 // Release panel: pick who is releasing, then confirm in a dialog.
 // The dialog form submits to the server action, which re-checks every rule.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { releaseOrder } from './actions';
 
@@ -17,6 +17,18 @@ function ConfirmButton({ units }) {
 export default function ReleasePanel({ order, releasers, materials, canRelease }) {
   const dialogRef = useRef(null);
   const selectRef = useRef(null);
+  const releaseButtonRef = useRef(null);
+
+  // Accessibility fix (WCAG 2.4.3 Focus Order): when the dialog is closed with
+  // Cancel or Escape, put keyboard focus back on the button that opened it,
+  // instead of losing it to the top of the page.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return undefined;
+    const returnFocus = () => releaseButtonRef.current?.focus();
+    dialog.addEventListener('close', returnFocus);
+    return () => dialog.removeEventListener('close', returnFocus);
+  }, []);
   const [employeeId, setEmployeeId] = useState('');
   const [error, setError] = useState('');
 
@@ -65,7 +77,13 @@ export default function ReleasePanel({ order, releasers, materials, canRelease }
         </p>
       )}
 
-      <button type="button" className="btn btn-primary btn-wide" onClick={openConfirm} disabled={!canRelease}>
+      <button
+        type="button"
+        ref={releaseButtonRef}
+        className="btn btn-primary btn-wide"
+        onClick={openConfirm}
+        disabled={!canRelease}
+      >
         Release to shop floor
       </button>
 

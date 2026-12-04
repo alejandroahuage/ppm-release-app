@@ -7,6 +7,7 @@ import {
 } from '@/lib/data';
 import { formatDate, formatDateTime } from '@/lib/format';
 import StatusBadge from '@/app/StatusBadge';
+import FocusOnMount from '@/app/FocusOnMount';
 import ReleasePanel from './ReleasePanel';
 
 export const dynamic = 'force-dynamic';
@@ -62,16 +63,16 @@ export default async function OrderPage({ params, searchParams }) {
       <p><Link href="/orders">← Back to production orders</Link></p>
 
       {justReleased && (
-        <div className="banner banner-success" role="status">
+        <FocusOnMount id="result_message" className="banner banner-success" role="status">
           <strong>✓ {order.production_order_id} released</strong> on {formatDateTime(order.released_at)} by{' '}
           {order.released_by_name}. {units.length} units created: {units[0]?.barcode} to {units[units.length - 1]?.barcode}.
           Materials reserved.
-        </div>
+        </FocusOnMount>
       )}
       {error && (
-        <div className="banner banner-error" role="alert">
+        <FocusOnMount id="result_message" className="banner banner-error" role="alert">
           <strong>✕ Release failed.</strong> {error}
-        </div>
+        </FocusOnMount>
       )}
 
       <section className="card" aria-labelledby="order_heading">
@@ -101,6 +102,7 @@ export default async function OrderPage({ params, searchParams }) {
       <div className="grid-2">
         <section className="card" aria-labelledby="routing_heading">
           <h2 id="routing_heading">Routing {order.item_code} rev {order.revision_no} · {steps.length} steps</h2>
+          <div className="table-wrap" role="region" aria-labelledby="routing_heading" tabIndex={0}>
           <table>
             <caption className="sr-only">Routing steps in order</caption>
             <thead>
@@ -117,6 +119,7 @@ export default async function OrderPage({ params, searchParams }) {
               ))}
             </tbody>
           </table>
+          </div>
         </section>
 
         <section className="card" aria-labelledby="release_heading">
@@ -134,6 +137,7 @@ export default async function OrderPage({ params, searchParams }) {
           )}
 
           <h3 id="material_heading">Material check</h3>
+          <div className="table-wrap" role="region" aria-labelledby="material_heading" tabIndex={0}>
           <table aria-labelledby="material_heading">
             <thead>
               <tr>
@@ -165,6 +169,7 @@ export default async function OrderPage({ params, searchParams }) {
               })}
             </tbody>
           </table>
+          </div>
 
           {isPlanned ? (
             <>
@@ -189,7 +194,9 @@ export default async function OrderPage({ params, searchParams }) {
         {units.length === 0 ? (
           <p className="hint">No units yet. Units are created when the order is released.</p>
         ) : (
+          <div className="table-wrap" role="region" aria-labelledby="units_heading" tabIndex={0}>
           <table>
+            <caption className="sr-only">Production units created at release</caption>
             <thead>
               <tr><th scope="col">Barcode</th><th scope="col">Last recorded stage</th></tr>
             </thead>
@@ -202,6 +209,7 @@ export default async function OrderPage({ params, searchParams }) {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </section>
     </>
