@@ -46,7 +46,11 @@ export default async function OrdersPage({ searchParams }) {
           Showing {orders.length} {orders.length === 1 ? 'order' : 'orders'}{status ? ` with status ${status}` : ''}.
         </p>
         {orders.length > 0 && (
+          <div className="table-wrap" role="region" aria-labelledby="orders_heading" tabIndex={0}>
           <table>
+            <caption className="sr-only">
+              {status ? `${status} production orders` : 'All production orders'}
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Production order</th>
@@ -76,6 +80,7 @@ export default async function OrdersPage({ searchParams }) {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </section>
     </>
