@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   getOrder, getAllocations, getRoutingSteps, getMaterialCheck, getUnits, getReleasers,
+  USABLE_ROUTING_STATUSES,
 } from '@/lib/data';
 import { formatDate, formatDateTime } from '@/lib/format';
 import StatusBadge from '@/app/StatusBadge';
@@ -21,7 +22,7 @@ function errorMessage(code, order, materials) {
     case 'not_planned':
       return `${id} can't be released: it is already ${order.order_status}. Only Planned orders can be released.`;
     case 'routing':
-      return `${id} can't be released: its routing revision ${order.revision_no} is ${order.routing_status}, not Released.`;
+      return `${id} can't be released: its routing revision ${order.revision_no} is ${order.routing_status}, not approved for production (Released or Active).`;
     case 'employee':
       return 'Select a production planner or supervisor before releasing. Only those roles can release orders.';
     case 'shortage': {
@@ -50,7 +51,7 @@ export default async function OrderPage({ params, searchParams }) {
   ]);
 
   const isPlanned = order.order_status === 'Planned';
-  const routingOk = order.routing_status === 'Released';
+  const routingOk = USABLE_ROUTING_STATUSES.includes(order.routing_status);
   const materialsOk = materials.every((m) => m.required <= m.available);
   const allocatedQty = allocations.reduce((sum, a) => sum + a.allocated_quantity, 0);
   const justReleased = sp.released === '1' && order.order_status === 'Released';

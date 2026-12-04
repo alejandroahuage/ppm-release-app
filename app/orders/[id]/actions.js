@@ -5,7 +5,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { pool } from '@/lib/db';
-import { RELEASER_ROLES } from '@/lib/data';
+import { RELEASER_ROLES, USABLE_ROUTING_STATUSES } from '@/lib/data';
 
 export async function releaseOrder(formData) {
   const id = String(formData.get('production_order_id') ?? '');
@@ -41,7 +41,7 @@ export async function releaseOrder(formData) {
 
     if (!order) outcome = 'not_found';
     else if (order.order_status !== 'Planned') outcome = 'not_planned';
-    else if (order.routing_status !== 'Released') outcome = 'routing';
+    else if (!USABLE_ROUTING_STATUSES.includes(order.routing_status)) outcome = 'routing';
     else if (emps.length === 0) outcome = 'employee';
     else {
       // Material check: lock the component rows, then compare required vs available
@@ -74,11 +74,16 @@ export async function releaseOrder(formData) {
             WHERE production_order_id = $1`,
           [id, employeeId]
         );
-        // 3) Create one production unit per planned unit: PI-PO1-203-001 ... -008
+        // 3) Create one production unit per planned unit: PI-<order>-001 ... -008
+        //    The order ID is read from the row itself, so this works whether
+        //    production_order_id is text (group DB) or an integer (my DB).
         await client.query(
           `INSERT INTO ppm.production_item (production_order_id, barcode)
-           SELECT $1::varchar, 'PI-' || $1::varchar || '-' || lpad(n::text, 3, '0')
-             FROM generate_series(1, $2::int) AS n`,
+           SELECT po.production_order_id,
+                  'PI-' || po.production_order_id::text || '-' || lpad(n::text, 3, '0')
+             FROM ppm.production_order po
+             CROSS JOIN generate_series(1, $2::int) AS n
+            WHERE po.production_order_id = $1`,
           [id, order.quantity_planned]
         );
         outcome = 'released';
